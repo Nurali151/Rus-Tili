@@ -141,11 +141,13 @@ function onPage(){const c=curIdx();around(c);$('#pgi').value=c+1;LS.set('last',c
 function syncScale(){try{const r=pf.getRender().getRect();if(r&&r.pageWidth)document.documentElement.style.setProperty('--s',(r.pageWidth/PW).toFixed(5))}catch(e){}}
 pf.on('flip',onPage);pf.on('changeOrientation',()=>setTimeout(()=>{syncScale();onPage()},50));pf.on('update',syncScale);
 let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const was=window._land;sizeBook();if(was!==window._land){LS.set('last',curIdx());location.reload();return}try{pf.update()}catch(e){}syncScale()},150)});syncScale();
-onPage();
+$('#pgt').textContent='/ '+N;onPage();
 const go=i=>{i=Math.max(0,Math.min(N-1,i));around(i);pf.turnToPage(i);onPage()};
-$('#bPrev').onclick=()=>pf.flipPrev();$('#bNext').onclick=()=>pf.flipNext();
+function prevPage(){const v=visible();const t=v[0]-1;if(t<0)return;around(t);try{pf.flip(t,'top')}catch(e){go(t)}setTimeout(()=>{if(visible()[0]>t)go(t)},900)}
+function nextPage(){const v=visible();const t=v[v.length-1]+1;if(t>=N)return;around(t);try{pf.flip(t,'top')}catch(e){go(t)}setTimeout(()=>{if(visible().indexOf(t)<0&&visible()[0]<t)go(t)},900)}
+$('#bPrev').onclick=prevPage;$('#bNext').onclick=nextPage;
 $('#pgi').onchange=e=>{const v=parseInt(e.target.value);if(v>=1&&v<=N)go(v-1);else e.target.value=curIdx()+1};
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight')pf.flipNext();if(e.key==='ArrowLeft')pf.flipPrev();if(e.key==='Escape'){closeAll()}});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight'||e.key==='PageDown')nextPage();if(e.key==='ArrowLeft'||e.key==='PageUp')prevPage();if(e.key==='Escape'){closeAll()}});
 // ---- select mode: stop the flipbook from seeing pointer events
 let selMode=false;
 const stopper=e=>{if(selMode&&bookEl.contains(e.target))e.stopPropagation()};
