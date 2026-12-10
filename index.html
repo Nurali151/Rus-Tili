@@ -116,7 +116,7 @@ function build(i){
   const el=pageEls[i];if(!el||el._built)return;el._built=1;
   const p=B.pages[i],pin=el.firstChild;
   let h=`<img class="bg" src="pages/p${String(i+1).padStart(3,'0')}.webp" alt="">`;
-  h+='<div class="lay gl">'+p.g.map(g=>`<img src="gif/${g[0]}" style="left:${g[1]}px;top:${g[2]}px;width:${g[3]}px;height:${g[4]}px" alt="">`).join('')+'</div>';
+  h+='<div class="lay gl">'+p.g.map(g=>`<img src="gif/${g[0]}" style="left:${g[1]}px;top:${g[2]}px;width:${g[3]}px;height:${g[4]}px${g[5]?';transform:scaleX(-1)':''}" alt="">`).join('')+'</div>';
   h+='<div class="lay hl"></div><div class="lay tx">';
   p.w.forEach((w,k)=>{const fs=Math.max(4,(w[3]-w[1])*0.92);mctx.font=fs+'px Times New Roman,serif';const mw=mctx.measureText(w[4]).width||1;const sx=(w[2]-w[0])/mw;
     h+=`<span data-k="${k}" style="left:${w[0]}px;top:${w[1]}px;font-size:${fs}px;transform:scaleX(${sx.toFixed(3)})">${esc(w[4])}</span>`});
@@ -244,7 +244,7 @@ function flash(i,q){setTimeout(()=>{build(i);const el=pageEls[i];const L=el.quer
 // ---- zoom
 let zs=LS.get('zoom',1.6);
 function zoomOpen(){closeD();hidePop();const i=visible()[0];const p=B.pages[i];const z=$('#zin');const W=Math.min(1600,window.innerWidth*zs);z.style.width=W+'px';
-  z.innerHTML=`<img class="bg" src="pages/p${String(i+1).padStart(3,'0')}.webp" alt=""><div class="lay" style="transform:scale(${W/PW})">${p.g.map(g=>`<img src="gif/${g[0]}" style="left:${g[1]}px;top:${g[2]}px;width:${g[3]}px;height:${g[4]}px" alt="">`).join('')}</div>`;$('#zoom').style.display='block';$('#bZoom').classList.add('on')}
+  z.innerHTML=`<img class="bg" src="pages/p${String(i+1).padStart(3,'0')}.webp" alt=""><div class="lay" style="transform:scale(${W/PW})">${p.g.map(g=>`<img src="gif/${g[0]}" style="left:${g[1]}px;top:${g[2]}px;width:${g[3]}px;height:${g[4]}px${g[5]?';transform:scaleX(-1)':''}" alt="">`).join('')}</div>`;$('#zoom').style.display='block';$('#bZoom').classList.add('on')}
 $('#bZoom').onclick=()=>{if($('#zoom').style.display==='block'){$('#zoom').style.display='none';$('#bZoom').classList.remove('on')}else zoomOpen()};
 $('#zp').onclick=()=>{zs=Math.min(4,zs+0.3);LS.set('zoom',zs);zoomOpen()};$('#zm').onclick=()=>{zs=Math.max(0.8,zs-0.3);LS.set('zoom',zs);zoomOpen()};
 $('#zx').onclick=()=>{$('#zoom').style.display='none';$('#bZoom').classList.remove('on')};
