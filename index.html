@@ -33,7 +33,7 @@ button{font:inherit;color:inherit}
 #rd{display:none;align-items:center;gap:2px}#rd.on{display:flex}
 #bMore{display:none}
 #more{position:fixed;top:54px;right:6px;z-index:75;display:none;flex-direction:column;background:var(--bar);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:6px;min-width:210px}#more.on{display:flex}#more button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:11px 10px;border-radius:8px;font-size:15px;text-align:left;cursor:pointer;color:var(--ink)}#more button:hover{background:light-dark(#f1eee8,#30343a)}
-@media(max-width:700px){#bar{justify-content:space-between;overflow:hidden;padding:0 2px;gap:0}.tb{min-width:0;flex:1 1 0;font-size:0;gap:0;padding:0;height:44px}.tb svg{width:23px;height:23px}.desk{display:none!important}#bMore{display:flex}#pg{margin:0 2px;flex:none}#bPrev,#bNext{display:none}#pgi{width:46px;height:32px;font-size:15px}#pgt{font-size:12px}#rd .tb{flex:1 1 0}}
+@media(max-width:700px){#bar{justify-content:space-between;overflow:hidden;padding:0 2px;gap:0}.tb{min-width:0;flex:1 1 0;font-size:0;gap:0;padding:0;height:44px}.tb svg{width:23px;height:23px}.desk{display:none!important}#bMore{display:flex}#pg{margin:0 2px;flex:none}#bPrev,#bNext{display:flex;flex:none;min-width:30px!important;width:30px}#pgt{display:none}#pgi{width:46px;height:32px;font-size:15px}#pgt{font-size:12px}#rd .tb{flex:1 1 0}}
 #stage{position:fixed;inset:52px 0 0 0;display:flex;align-items:center;justify-content:center;padding:10px}
 #wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 #book{margin:0 auto}
@@ -79,7 +79,7 @@ body.sel .tx span{user-select:text;-webkit-user-select:text;cursor:text}
  <button class="tb" id="bMark" title="Xatcho'p qo'yish"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Xatcho'p</button>
  <button class="tb desk" id="bMarks" title="Xatcho'plar ro'yxati"><svg viewBox="0 0 24 24"><path d="M8 4h11v16l-5.5-3.5L8 20zM5 7v14"/></svg>Xatcho'plar</button>
  <button class="tb" id="bFind" title="Qidiruv"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Qidiruv</button>
- <div id="pg"><button class="tb" id="bPrev" title="Oldingi" style="min-width:34px"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><input id="pgi" inputmode="numeric" aria-label="Sahifa"><span id="pgt">/ 210</span><button class="tb" id="bNext" title="Keyingi" style="min-width:34px"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+ <div id="pg"><button class="tb" id="bPrev" title="Oldingi" style="min-width:34px"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><input id="pgi" inputmode="numeric" aria-label="Sahifa"><span id="pgt">/ 212</span><button class="tb" id="bNext" title="Keyingi" style="min-width:34px"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
  <button class="tb" id="bRead" title="Sahifani o'qish"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Tinglash</button>
  <div id="rd"><button class="tb" id="bPause" title="Pauza"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pauza</button><button class="tb" id="bStop" title="To'xtatish"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>Stop</button></div>
  <button class="tb desk" id="bSpeed" title="O'qish tezligi"><svg viewBox="0 0 24 24"><path d="M5 17a8 8 0 1 1 14 0M12 13l4-4"/></svg><span id="spd">1×</span></button>
@@ -152,6 +152,17 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.
 let selMode=false;
 const stopper=e=>{if(selMode&&bookEl.contains(e.target))e.stopPropagation()};
 ['mousedown','mousemove','mouseup','touchstart','touchmove','touchend'].forEach(t=>$('#wrap').addEventListener(t,stopper,true));
+// ---- swipe fallback: the library's backward swipe does nothing in portrait
+let sw=null;
+function swS(x,y,tg){if(selMode||!bookEl.contains(tg)){sw=null;return}sw={x,y,t:Date.now(),p:visible()[0]}}
+function swE(x,y){const s0=sw;sw=null;if(!s0||selMode)return;const dx=x-s0.x,dy=y-s0.y;
+ if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.4||Date.now()-s0.t>1500)return;
+ const chk=(n)=>{let st='read';try{st=pf.getState()}catch(_){}if(visible()[0]!==s0.p)return;if(st!=='read'){if(n<12)setTimeout(()=>chk(n+1),120);return}dx>0?prevPage():nextPage()};setTimeout(()=>chk(0),160)}
+$('#wrap').addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1)swS(t.clientX,t.clientY,e.target);else sw=null},{capture:true,passive:true});
+$('#wrap').addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t)swE(t.clientX,t.clientY)},{capture:true,passive:true});
+$('#wrap').addEventListener('mousedown',e=>{if(!window._tch)swS(e.clientX,e.clientY,e.target)},true);
+$('#wrap').addEventListener('mouseup',e=>{if(!window._tch)swE(e.clientX,e.clientY)},true);
+$('#wrap').addEventListener('touchstart',()=>{window._tch=1},{capture:true,passive:true});
 $('#bSel').onclick=()=>{selMode=!selMode;document.body.classList.toggle('sel',selMode);$('#bSel').classList.toggle('on',selMode);toast(selMode?"Tanlash rejimi: matnni barmoq/sichqoncha bilan belgilang":"Varaqlash rejimi");hidePop()};
 // ---- audio
 const audio=new Audio();audio.preload='auto';let stopAt=0,onEnd=null,raf=0,playToken=0;
